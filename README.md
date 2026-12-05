@@ -5,7 +5,7 @@ Orders flow from a React trading terminal through a FastAPI backend into an in-m
 
 > **Simulation only.** All six companies are fictional, prices are formed by simulated traders, and balances are play money. TradeCore never connects to a real broker or market.
 
-**Live demo:** _add your Render URL here after deploying_ · click **Try a one-click demo account** on the login page.
+**Live demo:** https://tradecore-vwtb.onrender.com · click **Try a one-click demo account** on the login page.
 
 ![Trading terminal](docs/screenshots/03_trade_terminal.png)
 
