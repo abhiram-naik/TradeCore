@@ -1,0 +1,26 @@
+# build outputs
+engine/build/
+engine/build-*/
+frontend/dist/
+**/*.egg-info/
+*.whl
+# dependencies
+frontend/node_modules/
+.venv/
+venv/
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# env / secrets
+.env
+*.env.local
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# load test output
+loadtest-results/
+*.tsbuildinfo
