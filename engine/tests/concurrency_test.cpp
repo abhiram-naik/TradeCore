@@ -3,6 +3,7 @@
 // data race. Without TSan they still check conservation invariants.
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <atomic>
 #include <map>
 #include <mutex>
