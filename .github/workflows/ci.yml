@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  engine:
+    name: engine (${{ matrix.compiler }}, ${{ matrix.sanitize || 'release' }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { compiler: g++, sanitize: "" }
+          - { compiler: clang++, sanitize: "" }
+          - { compiler: g++, sanitize: address }
+          - { compiler: g++, sanitize: thread }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GoogleTest and Ninja
+        run: sudo apt-get update && sudo apt-get install -y libgtest-dev ninja-build
+      - name: Configure
+        run: >
+          cmake -S engine -B engine/build -G Ninja
+          -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+          -DCMAKE_BUILD_TYPE=${{ matrix.sanitize && 'Debug' || 'Release' }}
+          -DTRADECORE_SANITIZE=${{ matrix.sanitize }}
+      - name: Build
+        run: cmake --build engine/build
+      - name: Unit, differential and concurrency tests
+        env:
+          TSAN_OPTIONS: halt_on_error=1
+        run: ctest --test-dir engine/build --output-on-failure
+      - name: Benchmark smoke run
+        if: matrix.sanitize == '' && matrix.compiler == 'g++'
+        run: ./engine/build/tradecore_bench --quick --out bench.json && cat bench.json
+
+  backend:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tradecore
+          POSTGRES_PASSWORD: tradecore
+          POSTGRES_DB: tradecore_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tradecore" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgresql://tradecore:tradecore@localhost:5432/tradecore_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and install the C++ engine module (pybind11)
+        run: pip install ./engine
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements-dev.txt
+      - name: Lint
+        working-directory: backend
+        run: ruff check .
+      - name: Engine binding tests
+        run: pytest -q engine/tests/python
+      - name: API, database, concurrency and failure tests
+        working-directory: backend
+        run: pytest -q
+
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-24.04
+    needs: [engine, backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t tradecore .
+      - name: Start stack and smoke test
+        run: |
+          docker network create tc
+          docker run -d --name db --network tc -e POSTGRES_USER=tradecore -e POSTGRES_PASSWORD=tradecore -e POSTGRES_DB=tradecore postgres:16-alpine
+          for i in $(seq 1 30); do docker exec db pg_isready -U tradecore && break; sleep 1; done
+          docker run -d --name app --network tc -p 8000:8000 -e PORT=8000 \
+            -e DATABASE_URL=postgresql://tradecore:tradecore@db:5432/tradecore -e JWT_SECRET=ci-secret-0123456789abcdefghijklmnop tradecore
+          for i in $(seq 1 60); do curl -fs localhost:8000/healthz && break; sleep 1; done
+          curl -fs localhost:8000/api/instruments | grep -q NOVR
+          TOKEN=$(curl -fs -X POST localhost:8000/api/auth/demo | python3 -c "import json,sys; print(json.load(sys.stdin)['access_token'])")
+          sleep 5
+          curl -fs -X POST localhost:8000/api/orders -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+            -d '{"symbol":"NOVR","side":"BUY","order_type":"MARKET","qty":3}' | tee order.json
+          grep -q '"filled_qty":3' order.json
+          curl -fs localhost:8000/api/system/audit | python3 -c "import json,sys; d=json.load(sys.stdin); print(d); assert d['ok']"
+          curl -fs localhost:8000/ | grep -q TradeCore
+      - name: Logs on failure
+        if: failure()
+        run: docker logs app
