@@ -1,0 +1,21 @@
+[build-system]
+requires = ["scikit-build-core==0.11.6", "pybind11==2.13.6"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "tradecore-engine"
+version = "1.0.0"
+description = "TradeCore C++20 order matching engine (pybind11 module)"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[tool.scikit-build]
+cmake.version = ">=3.20"
+cmake.build-type = "Release"
+wheel.py-api = ""
+build-dir = "build/{wheel_tag}"
+
+[tool.scikit-build.cmake.define]
+TRADECORE_BUILD_PYTHON = "ON"
+TRADECORE_BUILD_TESTS = "OFF"
+TRADECORE_BUILD_BENCH = "OFF"

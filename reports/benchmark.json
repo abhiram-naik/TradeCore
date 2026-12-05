@@ -1,0 +1,18 @@
+{
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "hardware_threads": 4,
+  "compiler": "13.3.0",
+  "repeat": 5,
+  "results": [
+    {"scenario": "mixed_flow_10000", "ops": 10000, "ops_per_sec": 12438058, "mean_ns": 115, "p50_ns": 90, "p95_ns": 199, "p99_ns": 277, "p999_ns": 433, "max_ns": 105767, "trades": 5316, "resting_after": 1273, "rss_mb": 4.67969, "peak_rss_mb": 4.49609},
+    {"scenario": "mixed_flow_100000", "ops": 100000, "ops_per_sec": 12522255, "mean_ns": 107, "p50_ns": 91, "p95_ns": 199, "p99_ns": 280, "p999_ns": 431, "max_ns": 88487, "trades": 55772, "resting_after": 11192, "rss_mb": 11.0352, "peak_rss_mb": 10.9258},
+    {"scenario": "mixed_flow_1000000", "ops": 1000000, "ops_per_sec": 10137430, "mean_ns": 136, "p50_ns": 108, "p95_ns": 275, "p99_ns": 400, "p999_ns": 602, "max_ns": 708211, "trades": 601534, "resting_after": 83329, "rss_mb": 70.6055, "peak_rss_mb": 70.543},
+    {"scenario": "add_then_cancel_10000", "ops": 20000, "ops_per_sec": 12039257, "mean_ns": 120, "p50_ns": 108, "p95_ns": 179, "p99_ns": 223, "p999_ns": 343, "max_ns": 27069, "trades": 0, "resting_after": 0, "rss_mb": 17.1992, "peak_rss_mb": 70.543},
+    {"scenario": "add_then_cancel_100000", "ops": 200000, "ops_per_sec": 9500569, "mean_ns": 163, "p50_ns": 135, "p95_ns": 249, "p99_ns": 327, "p999_ns": 528, "max_ns": 268108, "trades": 0, "resting_after": 0, "rss_mb": 27.8828, "peak_rss_mb": 70.543},
+    {"scenario": "add_then_cancel_1000000", "ops": 2000000, "ops_per_sec": 4872005, "mean_ns": 324, "p50_ns": 214, "p95_ns": 686, "p99_ns": 863, "p999_ns": 1326, "max_ns": 6.04196e+06, "trades": 0, "resting_after": 0, "rss_mb": 228.727, "peak_rss_mb": 236.277},
+    {"scenario": "exchange_parallel_1t", "ops": 250000, "ops_per_sec": 8887520, "mean_ns": 0, "p50_ns": 0, "p95_ns": 0, "p99_ns": 0, "p999_ns": 0, "max_ns": 0, "trades": 149913, "resting_after": 0, "rss_mb": 107.297, "peak_rss_mb": 236.277},
+    {"scenario": "exchange_parallel_2t", "ops": 500000, "ops_per_sec": 18363693, "mean_ns": 0, "p50_ns": 0, "p95_ns": 0, "p99_ns": 0, "p999_ns": 0, "max_ns": 0, "trades": 295692, "resting_after": 0, "rss_mb": 110.312, "peak_rss_mb": 236.277},
+    {"scenario": "exchange_parallel_4t", "ops": 1000000, "ops_per_sec": 21072611, "mean_ns": 0, "p50_ns": 0, "p95_ns": 0, "p99_ns": 0, "p999_ns": 0, "max_ns": 0, "trades": 579606, "resting_after": 0, "rss_mb": 124.93, "peak_rss_mb": 236.277},
+    {"scenario": "exchange_contended_1sym_4t", "ops": 1000000, "ops_per_sec": 1261804, "mean_ns": 0, "p50_ns": 0, "p95_ns": 0, "p99_ns": 0, "p999_ns": 0, "max_ns": 0, "trades": 611166, "resting_after": 0, "rss_mb": 125.277, "peak_rss_mb": 236.277}
+  ]
+}

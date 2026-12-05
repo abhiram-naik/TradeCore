@@ -1,0 +1,21 @@
+# Render Blueprint: one free Docker web service. DATABASE_URL points at an
+# external PostgreSQL (e.g. Neon free tier); paste it when Render asks.
+services:
+  - type: web
+    name: tradecore
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SIMULATOR_ENABLED
+        value: "true"
+      - key: SIM_TICK_SECONDS
+        value: "2.0"
+      - key: RETENTION_HOURS
+        value: "48"
