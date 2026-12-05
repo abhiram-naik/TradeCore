@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0b0e13;
+  --color-panel: #11151c;
+  --color-panel-2: #161b24;
+  --color-line: #222936;
+  --color-ink: #e6e9ef;
+  --color-muted: #8a93a6;
+  --color-dim: #5d6678;
+  --color-buy: #26a69a;
+  --color-sell: #ef5350;
+  --color-accent: #5b8def;
+  --color-warn: #e0a030;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  font-feature-settings: "tnum" 1;
+}
+@utility num { @apply font-mono tabular-nums; }
+@utility panel { @apply bg-panel border border-line rounded-lg; }
+@utility panel-title { @apply text-[11px] font-semibold uppercase tracking-wider text-muted; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
+@utility btn-ghost { @apply btn text-muted hover:text-ink hover:bg-panel-2; }
+@utility input { @apply w-full rounded-md border border-line bg-bg px-3 py-2 text-sm text-ink outline-none placeholder:text-dim focus:border-accent; }
+@utility tab { @apply px-3 py-1.5 text-xs font-medium rounded-md text-muted hover:text-ink; }
+@utility tab-active { @apply bg-panel-2 text-ink; }
+table.grid-table th { @apply text-[11px] font-medium uppercase tracking-wider text-dim px-3 py-2 border-b border-line; }
+table.grid-table th:not(.text-right) { text-align: left; }
+table.grid-table td { @apply px-3 py-2 border-b border-line/60 text-sm; }
+table.grid-table tr:hover td { @apply bg-panel-2/60; }
+@keyframes flash-up { from { background-color: rgb(38 166 154 / 0.25); } to { background-color: transparent; } }
+@keyframes flash-down { from { background-color: rgb(239 83 80 / 0.25); } to { background-color: transparent; } }
+.flash-up { animation: flash-up 0.8s ease-out; }
+.flash-down { animation: flash-down 0.8s ease-out; }
