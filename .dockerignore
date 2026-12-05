@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/build
+**/build-*
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/*.egg-info
+.git
+.github
+.env
+docs
+reports
